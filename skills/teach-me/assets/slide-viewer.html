@@ -16,6 +16,7 @@ figure img { cursor: zoom-in; }
 .lb-stage img { margin: auto; max-width: 100%; max-height: 100%; background: #fff; border-radius: 3px; cursor: zoom-in; }
 .lb.full .lb-stage img { max-width: none; max-height: none; cursor: zoom-out; }
 body.lb-open { overflow: hidden; }
+.lb[hidden] { display: none; } /* the display: flex above would otherwise override the hidden attribute */
 </style>
 
 <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Slide viewer" hidden>
