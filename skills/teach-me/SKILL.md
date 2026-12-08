@@ -105,9 +105,11 @@ Before you write, call `guide` with `intent: "other"`, then read its `pages` and
 - Flag slide typos in that slide's caption.
 
 **Design**
+- **Laptop first.** These pages are read mostly in a laptop browser while studying; phones are the minor case. Design and check for a window about 1280–1440px wide, and where `guide`'s rules weigh phones heavily, keep only what stops the page breaking on one (no sideways scroll, nothing cut off at 400px).
+- **Wide slides.** Keep prose in a readable column (about 820px), but let each slide break out of it, up to 1120px wide and centred, so its small text reads without opening the viewer. With the column on `main`, this does it and falls back to the column width in narrow windows: `figure { margin: 24px calc(50% - min(560px, 50vw - 40px)); }`.
 - Borrow the deck's own conventions where they carry meaning, for example if the slides colour-code cases (insert blue, delete green, substitute red), reuse those colours in your prose and tables so page and slides read as one.
 - Slide images are white; give them a border so they sit cleanly in dark mode.
-- Make every embedded slide click-to-enlarge, so small text (matrices, tables, node labels) stays readable on a phone. Copy the viewer in `assets/slide-viewer.html` into the page: its `<style>` rules go at the end of the page's style block, and its `<div>` and `<script>` go just before the KaTeX script. It works on every `figure img` and shows the caption's `<b>` label (e.g. "Slide 18") in its top bar, so keep that caption convention. Don't change it per page.
+- Make every embedded slide click-to-enlarge, so small text (matrices, tables, node labels) stays readable at any size. Copy the viewer in `assets/slide-viewer.html` into the page: its `<style>` rules go at the end of the page's style block, and its `<div>` and `<script>` go just before the KaTeX script. It works on every `figure img` and shows the caption's `<b>` label (e.g. "Slide 18") in its top bar, so keep that caption convention. Don't change it per page.
 - Write formulas in LaTeX and render them, rather than typing them as plain text with Unicode symbols: `<span class="tex">\frac{a}{a+c}</span>` inline, `<div class="tex-d">…</div>` for display. Render with KaTeX from cdnjs using `output: "mathml"`. The browser draws MathML natively, so this needs no KaTeX stylesheet or font files, which the artifact host blocks. Put this at the end of the page:
 
   ```html
@@ -123,7 +125,7 @@ Before you write, call `guide` with `intent: "other"`, then read its `pages` and
   </script>
   ```
 
-  Write `\gt` and `\lt` instead of `>` and `<` inside the LaTeX. A display formula with a side condition ("classify as 1 if …") is often too wide for a phone, so put the condition on its own line with `\begin{gathered} … \\ … \end{gathered}`.
+  Write `\gt` and `\lt` instead of `>` and `<` inside the LaTeX. A display formula with a side condition ("classify as 1 if …") is often too wide for a narrow window, so put the condition on its own line with `\begin{gathered} … \\ … \end{gathered}`.
 
 ## 7. Check, then publish
 
@@ -131,7 +133,7 @@ Errors slip in when you retype things from slides into captions and prose. Befor
 - Reread every caption, formula and example on the page against the slide and your script's output.
 - Check that each Try-it block sits right after the section it tests and that no question relies on material from a later section.
 - Keep the `<!DOCTYPE html>` at the top when previewing too: KaTeX refuses to render in quirks mode, so without it every formula shows as raw LaTeX.
-- Take one preview of the page if the session offers a way, fix what it shows, and then publish.
+- Take one preview of the page at laptop width (about 1440px) if the session offers a way, fix what it shows, and then publish.
 
 Publish with `publish_files`: `title` is the topic, the same words as the page's `<title>` ("Algorithms on Strings"); `icon` is one generic word (e.g. `book`); `files` lists the page as `{as: "index.html", path: <absolute path>}` and each slide image as `{as: "slides/sNN.png", path: <absolute path>}`. The page is private to the user until they share it. The result carries `slug`, `version` and `url`: write all three into `ARTIFACT.md`, with the date and the range covered.
 
