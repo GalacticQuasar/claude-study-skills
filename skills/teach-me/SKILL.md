@@ -5,7 +5,7 @@ description: Build a study-guide web page (a hand-written HTML artifact) that te
 
 # Teach me a topic
 
-Turn one topic from a course's slides and lecture transcripts into a page that teaches it to someone who missed class: the lecture's order, a plain explanation of each idea, the slides that carry it shown full-width beside that explanation, a few self-check questions right after each idea so the reader practises it while it's fresh, then takeaways.
+Turn one topic from a course's slides and lecture transcripts into a page that teaches it to someone who missed class: the lecture's order, a plain explanation of each idea, the slides that carry it shown beside that explanation, like lecture notes next to the slide, a few self-check questions right after each idea so the reader practises it while it's fresh, then takeaways.
 
 The argument is the topic, e.g. `/teach-me algorithms on strings`. If none is given, ask which topic.
 
@@ -85,13 +85,13 @@ This writes `slides/sNN.png` as 48-colour PNGs (about 35 KB each and still sharp
 
 ## 6. Write the page
 
-The output is always a **hand-written HTML page published as a claude.ai artifact** (the `claude-artifacts` tools), not a Docs document, a Slides deck, or any other artifact type, even though "study guide" sounds like a document. The user chose this format. It is the only one that gives full control over the parts that make the page teach: full-width slide images beside the prose, colour-coded tables and traces, and self-check answers hidden behind `<details>` toggles.
+The output is always a **hand-written HTML page published as a claude.ai artifact** (the `claude-artifacts` tools), not a Docs document, a Slides deck, or any other artifact type, even though "study guide" sounds like a document. The user chose this format. It is the only one that gives full control over the parts that make the page teach: slide images side by side with the prose that explains them, colour-coded tables and traces, and self-check answers hidden behind `<details>` toggles.
 
 Before you write, call `guide` with `intent: "other"`, then read its `pages` and `design` topics, and follow the plain-page rules they give (page skeleton, `<title>` and `<meta name="claude:search">`, allowed sources, theming, phone width). `guide` lists artifact types and may suggest starting from one (Docs, Slides, Data…); don't: this skill's format choice overrides that suggestion. Write the page to `study-guides/<topic-slug>/index.html`, starting with `<!DOCTYPE html>`: the host refuses a page without one.
 
 **Structure**
 - Header: topic name, deck and lecture numbers, a one-sentence summary, and a small table of contents linking each part.
-- One section per idea, in the order the lecture covered them. Each section follows the same pattern: explain the idea plainly (as if to someone who missed class), embed the slide full-width, then a caption that says what to notice on it ("Slide 18 · Horizontal step = insert, diagonal = substitute"). A caption that just repeats the slide title adds nothing.
+- One section per idea, in the order the lecture covered them. Each section explains the idea plainly (as if to someone who missed class), with each slide placed **to the right of the text that discusses it**, so the reader always knows which slide a paragraph is about. End that text with a short note on what to notice, starting with the slide's label ("<b>Slide 18.</b> Horizontal step = insert, diagonal = substitute"); a note that just repeats the slide title adds nothing. If two consecutive slides share one explanation (a worked example's start and end, a proof's picture and its full statement), stack them in the same right-hand column.
 - Callout boxes for: in-class moments (analogies, what the lecturer stressed), exam hints, and the tables or traces you computed yourself.
 - **Self-check questions go inside the lecture, not at the end.** Close each section with a short "Try it" block, so the reader learns an idea and immediately uses it while it's fresh. Write questions that make sense for this lecture and this idea: whatever would show the reader whether they actually understood it. Hide each answer behind a `<details>` toggle so the reader tries first, and number questions continuously across the page so they can be referred to.
   - If the lecture asked a question in class at this point, it belongs here, with the answer given in class hidden like the others.
@@ -102,11 +102,20 @@ Before you write, call `guide` with `intent: "other"`, then read its `pages` and
 **Labelling**
 - Mark anything you made that isn't on the slides ("computed for this guide").
 - Mark answers to homework or past-exam questions as your own, not official solutions, unless an official solution exists in the project.
-- Flag slide typos in that slide's caption.
+- Flag slide typos in that slide's note, and give larger errors their own callout below the pair.
 
 **Design**
 - **Laptop first.** These pages are read mostly in a laptop browser while studying; phones are the minor case. Design and check for a window about 1280–1440px wide, and where `guide`'s rules weigh phones heavily, keep only what stops the page breaking on one (no sideways scroll, nothing cut off at 400px).
-- **Wide slides.** Keep prose in a readable column (about 820px), but let each slide break out of it, up to 1120px wide and centred, so its small text reads without opening the viewer. With the column on `main`, this does it and falls back to the column width in narrow windows: `figure { margin: 24px calc(50% - min(560px, 50vw - 40px)); }`.
+- **Lecture layout.** Wrap each explanation and its slide(s) in a pair: `<div class="pair"><div class="txt">…prose and notes…</div><div class="slides"><figure>…</figure></div></div>`. The figure's caption is just its label, `<figcaption><b>Slide 18</b></figcaption>`, which the slide viewer shows. Everything else (intro, definitions boxes, callouts, tables, Try-it blocks, takeaways) sits in a centred reading column. With the page on `main`:
+  ```css
+  main { max-width: 1280px; margin: 0 auto; padding: 0 max(16px, 4vw) 80px; }
+  main > *:not(.pair) { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 36px; align-items: start; margin: 26px 0; }
+  .pair .slides { position: sticky; top: 16px; }   /* the slide stays in view while longer text beside it scrolls */
+  figure { margin: 0 0 18px; }
+  @media (max-width: 980px) { .pair { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 760px; margin-left: auto; margin-right: auto; } .pair .slides { position: static; } }
+  ```
+  Put the `main > *:not(.pair)` rule after the page's other rules so it wins over `margin` shorthands on boxes and lists. Build each pair from text that really is about that slide: if a paragraph discusses a slide shown later, move it down next to that slide rather than letting the pair swallow it.
 - Borrow the deck's own conventions where they carry meaning, for example if the slides colour-code cases (insert blue, delete green, substitute red), reuse those colours in your prose and tables so page and slides read as one.
 - Slide images are white; give them a border so they sit cleanly in dark mode.
 - Make every embedded slide click-to-enlarge, so small text (matrices, tables, node labels) stays readable at any size. Copy the viewer in `assets/slide-viewer.html` into the page: its `<style>` rules go at the end of the page's style block, and its `<div>` and `<script>` go just before the KaTeX script. It works on every `figure img` and shows the caption's `<b>` label (e.g. "Slide 18") in its top bar, so keep that caption convention. Don't change it per page.
