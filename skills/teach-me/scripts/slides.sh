@@ -24,6 +24,18 @@ else
   exit 2
 fi
 
+# Label font for contact sheets. Some ImageMagick builds (e.g. Homebrew's plain
+# `imagemagick`) know no fonts, and montage then fails with "unable to read font".
+# Use $SLIDES_FONT if set, else the first common system font found; with none, let
+# ImageMagick choose.
+FONT_ARGS=()
+for f in "${SLIDES_FONT:-}" \
+         /System/Library/Fonts/Supplemental/Arial.ttf /Library/Fonts/Arial.ttf \
+         /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/dejavu/DejaVuSans.ttf \
+         /usr/share/fonts/TTF/DejaVuSans.ttf /usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf; do
+  if [ -n "$f" ] && [ -f "$f" ]; then FONT_ARGS=(-font "$f"); break; fi
+done
+
 case "${1:-}" in
   sheets)
     [ $# -eq 3 ] || usage
@@ -46,7 +58,7 @@ case "${1:-}" in
       for k in $(seq "$first" "$last"); do
         files+=("$(printf "%s/pages/p-%0${w}d.png" "$work" "$k")")
       done
-      "${IM_MONTAGE[@]}" -label '%t' "${files[@]}" -tile 3x3 -geometry 600x450+6+6 \
+      "${IM_MONTAGE[@]}" ${FONT_ARGS[@]+"${FONT_ARGS[@]}"} -label '%t' "${files[@]}" -tile 3x3 -geometry 600x450+6+6 \
         -pointsize 20 "$work/sheets/sheet$sheet.png"
       echo "$work/sheets/sheet$sheet.png: pages $first-$last"
       sheet=$((sheet + 1)); first=$((last + 1))
