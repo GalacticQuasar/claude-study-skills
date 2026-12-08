@@ -53,7 +53,7 @@ Use `ln -s "$PWD/skills/course-ingest" ~/.claude/skills/` instead of `cp -r` if 
 2. Start `claude` in that folder and say something like *"I downloaded the lectures for this class, set them up so we can study."* That runs `course-ingest`, which writes `lectures-text/`, `INDEX.md`, `CLAUDE.md`, and `tools/make_text_mirror.py`.
 3. Ask for a reference sheet, e.g. *"Make me a reference sheet for the midterm, one double-sided page."* Output goes to `reference-sheet/v1/<course>-reference-sheet-v1.pdf`. Asking for changes ("make it 3 columns", "add pictures") creates `v2`, `v3`, … and leaves earlier versions untouched.
 
-4. To learn a topic you missed or want explained, say *"/teach-me algorithms on strings"* or *"I missed the KMP lecture, teach it to me."* You get a link to a private study-guide page, and its source is saved in `study-guides/<topic>/` (with the link in `ARTIFACT.md`) so later sessions can revise the same page. Topics spanning more than about two decks get an offer to split into several pages. Courses without transcripts work too; the page is then built from the slides alone.
+4. To learn a topic you missed or want explained, say *"/teach-me algorithms on strings"* or *"I missed the KMP lecture, teach it to me."* You get a link to a private study-guide page, and its source is saved in `study-guides/<topic>/` (with the link, slug and version in `ARTIFACT.md`) so later sessions can revise the same page. Topics spanning more than about two decks get an offer to split into several pages. Courses without transcripts work too; the page is then built from the slides alone.
 
 The skills can also be invoked directly with `/course-ingest`, `/reference-sheet`, and `/teach-me`.
 
@@ -65,7 +65,7 @@ The skills can also be invoked directly with `/course-ingest`, `/reference-sheet
 | All | poppler-utils (`pdftotext`, `pdfimages`, `pdfinfo`, `pdftoppm`) | `sudo apt install poppler-utils` · `brew install poppler` |
 | `reference-sheet` build | Node.js + Playwright with Chromium | `npm i -g playwright && npx playwright install chromium` |
 | `reference-sheet` images, `teach-me` | ImageMagick | `sudo apt install imagemagick` · `brew install imagemagick` |
-| `teach-me` | The Artifact tool (publishes the page to claude.ai) | available when signed in to Claude Code with a claude.ai account |
+| `teach-me` | The `claude-artifacts` tools (`guide`, `publish_files`, …), which publish the page to claude.ai | available when signed in to Claude Code with a claude.ai account |
 | `.pptx`/`.docx` slides (optional) | LibreOffice, to convert to PDF | `sudo apt install libreoffice` · `brew install --cask libreoffice` |
 
 The reference sheet template loads KaTeX from a CDN, so building needs network access. Images are optional (the skill asks); without ImageMagick, it recommends text only.

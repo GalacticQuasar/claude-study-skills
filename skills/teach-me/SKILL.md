@@ -29,10 +29,10 @@ study-guides/<topic-slug>/
   index.html       the page
   slides/sNN.png   the embedded slides
   check.py         the verification script from step 4
-  ARTIFACT.md      the published link, plus the date and the deck/lecture range covered
+  ARTIFACT.md      the published link, slug and live version, plus the date and the deck/lecture range covered
 ```
 
-Scratch work (the rendered pages and contact sheets) goes in the session's scratchpad. If `study-guides/<topic-slug>/` already exists, this is a revision: read `ARTIFACT.md` and the existing page, and update that page rather than starting a new one.
+Scratch work (the rendered pages and contact sheets) goes in the session's scratchpad. If `study-guides/<topic-slug>/` already exists, this is a revision: read `ARTIFACT.md` and the existing page, and update that page rather than starting a new one (see "Revising" in step 7).
 
 ## 1. Locate the topic
 
@@ -85,9 +85,9 @@ This writes `slides/sNN.png` as 48-colour PNGs (about 35 KB each and still sharp
 
 ## 6. Write the page
 
-The output is always a **hand-written HTML page published with the Artifact tool**, not a Docs document, a Slides deck, or any other artifact type, even though "study guide" sounds like a document. The user chose this format. It is the only one that gives full control over the parts that make the page teach: full-width slide images beside the prose, colour-coded tables and traces, and self-check answers hidden behind `<details>` toggles.
+The output is always a **hand-written HTML page published as a claude.ai artifact** (the `claude-artifacts` tools), not a Docs document, a Slides deck, or any other artifact type, even though "study guide" sounds like a document. The user chose this format. It is the only one that gives full control over the parts that make the page teach: full-width slide images beside the prose, colour-coded tables and traces, and self-check answers hidden behind `<details>` toggles.
 
-Before you write, call the Artifact tool's `quickstart` with `intent: "other"`, and follow the plain-page rules it returns (page skeleton, title, allowed sources, theming, phone width). If it suggests starting from a listed type, don't: this skill's format choice overrides that suggestion. Write the page to `study-guides/<topic-slug>/index.html`.
+Before you write, call `guide` with `intent: "other"`, then read its `pages` and `design` topics, and follow the plain-page rules they give (page skeleton, `<title>` and `<meta name="claude:search">`, allowed sources, theming, phone width). `guide` lists artifact types and may suggest starting from one (Docs, Slides, Data…); don't: this skill's format choice overrides that suggestion. Write the page to `study-guides/<topic-slug>/index.html`, starting with `<!DOCTYPE html>`: the host refuses a page without one.
 
 **Structure**
 - Header: topic name, deck and lecture numbers, a one-sentence summary, and a small table of contents linking each part.
@@ -130,14 +130,19 @@ Before you write, call the Artifact tool's `quickstart` with `intent: "other"`, 
 Errors slip in when you retype things from slides into captions and prose. Before publishing:
 - Reread every caption, formula and example on the page against the slide and your script's output.
 - Check that each Try-it block sits right after the section it tests and that no question relies on material from a later section.
-- If you preview the page locally, add a `<!doctype html>` wrapper first. The page file has none (the host adds it when publishing), and KaTeX refuses to render in quirks mode, so without it every formula shows as raw LaTeX.
+- Keep the `<!DOCTYPE html>` at the top when previewing too: KaTeX refuses to render in quirks mode, so without it every formula shows as raw LaTeX.
 - Take one preview of the page if the session offers a way, fix what it shows, and then publish.
 
-Publish with the Artifact tool: `file_path` is `study-guides/<topic-slug>/index.html`, `root` is that folder, `files` lists the slide paths relative to it, plus a one-word `icon` (e.g. `book`) and a one-sentence `description`. Use the topic as the page `<title>` ("Algorithms on Strings"). Then write the link into `ARTIFACT.md`.
+Publish with `publish_files`: `title` is the topic, the same words as the page's `<title>` ("Algorithms on Strings"); `icon` is one generic word (e.g. `book`); `files` lists the page as `{as: "index.html", path: <absolute path>}` and each slide image as `{as: "slides/sNN.png", path: <absolute path>}`. The page is private to the user until they share it. The result carries `slug`, `version` and `url`: write all three into `ARTIFACT.md`, with the date and the range covered.
 
 Record the page in `INDEX.md` too, since that's what every later session reads first. Keep a "Study guides" section with one row per page: topic, folder, the deck/slide/lecture range it covers, and the link. Create the section, and a one-line `study-guides/` entry in the index's layout list, the first time. On a revision, update the existing row instead of adding one.
 
-To revise the page later, republish the same `file_path`. From a different session, also pass the link from `ARTIFACT.md` as `url` (after reading the artifact once, as the tool requires), so the link stays the same instead of a new artifact being created.
+**Revising.** Republish to the same artifact so the link stays the same; leaving out `slug` creates a new artifact with a new link.
+- Get the slug from `ARTIFACT.md`. In a new session, call `get_artifact` for the live version and `list_files` for the paths already published (the tool asks for that before changing an existing artifact).
+- Call `publish_files` with `slug`, `base_version` (the live version) and the changed files. It patches by default: files you don't list stay served. If slide images were renamed or dropped, pass `mode: "replace"` with every file, or list the old paths in `remove`.
+- For a small text fix to the page alone, `edit_version` (with `slug`, `base_version` and exact `old_text`/`new_text` pairs) is lighter. Mirror the same change in the local `index.html`.
+- A conflict means someone published since: read the artifact again and retry from its current state. If `get_artifact` reports the page as shared (`read` is `users`, `org` or `public`), pass that word as `shared_live`.
+- Write the new version into `ARTIFACT.md`.
 
 Then tell the user, briefly:
 - where the topic lives and what the page covers, part by part
